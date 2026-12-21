@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { gbp } from "@/lib/clients";
 import type { ContentInputs, StoreContent, SupplierProduct } from "@/lib/ai/schema";
 import Toast, { type ToastState } from "./Toast";
+import StorePanel from "./StorePanel";
 
 let sbCache: SupabaseClient | null = null;
 const sb = () => (sbCache ??= createClient());
@@ -76,6 +77,7 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
   const [compareId, setCompareId] = useState("");
   const [toast, setToast] = useState<ToastState | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
+  const showToast = useCallback((text: string) => setToast({ text }), []);
   const [saveState, setSaveState] = useState<"" | "saving" | "saved" | "failed">("");
 
   // The "Generate" form.
@@ -282,6 +284,8 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
 
   return (
     <Shell title={client.name}>
+      <StorePanel clientId={clientId} onToast={showToast} />
+
       <section className="ed">
         <h2>Write new content</h2>
         <p className="sm">

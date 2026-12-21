@@ -93,6 +93,32 @@ The app reads AliExpress products through AliExpress's own dropshipping API. Set
 
 Reading products through the API is free. Ratings and review counts are left out on purpose, so the AI can't use them.
 
+## Shopify (connect a client's store)
+
+Each client store gets its own small app in the Shopify **Dev Dashboard** (dev.shopify.com). One-time setup per client:
+
+1. Dev Dashboard → **Apps** → **Create app** → **Start from Dev Dashboard**. Name it after the client, e.g. *Store Builder – Josh*.
+2. **Versions** → create a version with:
+   - App URL: `https://<your Vercel address>/api/shopify/install`
+   - Embed app in Shopify admin: **off**
+   - Allowed redirection URL: `https://<your Vercel address>/api/shopify/callback`
+   - Scopes: `read_products, write_products, read_online_store_pages, write_online_store_pages, read_orders, read_files, write_files`
+
+   Then **Release**.
+3. **Settings** → **IP allowlist** → **Manage**. Under *Networks (ASN)* enter `16509` and `14618` (Amazon, which Vercel runs on),
+   under *Limit ASNs to countries* choose **United Kingdom**, run the test, turn on **Enforce IP allowlist** and save.
+   The app runs in Vercel's London region (`vercel.json`), so its requests come from UK Amazon addresses.
+4. In this app: open the client → **Store content (AI)** → **Shopify store**. Paste the store address (ends in `.myshopify.com`),
+   the app's **Client ID** and **Client secret** (app → Settings), and press **Save store details**.
+5. Back in the Dev Dashboard: app → **Distribution** → **Custom distribution** → enter the store address → **Generate link**.
+   Open that link **in the same browser where you're signed in to this app** (or send it to the store owner and be signed in
+   when they do it with you). Press **Install**. You land back on the content page with "Connected to …".
+
+The client secret and the store's sign-in are saved encrypted and never shown again. Sign-ins expire every hour and the
+app renews them by itself. If one ever stops working, a **Connect** button appears.
+
+Database: run `supabase/migrations/0004_stores.sql` once before the first store.
+
 ## Login
 
 There is one login: yours. Sign-up is switched off in Supabase, so nobody else can make an account.

@@ -30,7 +30,11 @@ export async function proxy(request: NextRequest) {
     response.cookies.getAll().forEach((c) => r.cookies.set(c));
     return r;
   };
-  if (!signedIn && !onLogin) return go("/login");
+  // Signed out: go to the login page, then come back here (e.g. the Shopify install link landing on /api/shopify/install).
+  if (!signedIn && !onLogin) {
+    const back = request.method === "GET" ? request.nextUrl.pathname + request.nextUrl.search : "/";
+    return go(back === "/" ? "/login" : "/login?next=" + encodeURIComponent(back));
+  }
   if (signedIn && onLogin) return go("/");
   return response;
 }

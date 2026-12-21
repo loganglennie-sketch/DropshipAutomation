@@ -23,7 +23,9 @@ export default function LoginPage() {
       setBusy(false);
       return;
     }
-    router.replace("/");
+    const next = new URLSearchParams(window.location.search).get("next") ?? "/";
+    if (next.startsWith("/api/")) { window.location.assign(next); return; }
+    router.replace(next.startsWith("/") && !next.startsWith("//") ? next : "/");
     router.refresh();
   }
 
