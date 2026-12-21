@@ -82,6 +82,9 @@ export default function ClientPanel(p: Props) {
             <button onClick={() => dlg.current?.close()}>Close</button>
           </div>
           <div className="in">
+            <div className="act">
+              <Link className="btn-link yellow" href={`/clients/${c.id}/content`} onClick={() => dlg.current?.close()}>Store content (AI) →</Link>
+            </div>
             <fieldset>
               <legend>After launch</legend>
               {DEALS.map(([v, label]) => (
@@ -151,7 +154,6 @@ export default function ClientPanel(p: Props) {
             </div>
 
             <div className="act">
-              <Link className="btn-link" href={`/clients/${c.id}/content`} onClick={() => dlg.current?.close()}>Store content (AI)</Link>
               <button onClick={() => p.onCopy(buildBrief(c))}>Copy build brief</button>
               {href(c.store_url) && <a className="btn-link" href={href(c.store_url)!} target="_blank" rel="noreferrer">Open store</a>}
               {href(c.supplier_url) && <a className="btn-link" href={href(c.supplier_url)!} target="_blank" rel="noreferrer">Open supplier</a>}
