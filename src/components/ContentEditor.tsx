@@ -81,6 +81,25 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
   const [busy, setBusy] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [genError, setGenError] = useState("");
+  const [reading, setReading] = useState(false);
+  const [readError, setReadError] = useState("");
+
+  async function readLink() {
+    if (costs.supplier_facts.trim() && !confirm("Replace what’s in the supplier box with what’s on the supplier page?")) return;
+    setReading(true);
+    setReadError("");
+    try {
+      const res = await fetch(`/api/clients/${clientId}/read-supplier`, { method: "POST" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
+      setCosts((f) => ({ ...f, supplier_facts: "From the supplier listing (check before using):\n" + body.facts }));
+      setToast({ text: `Supplier page read (${usd(body.cost)}). Check the box and fix anything wrong.` });
+    } catch (e) {
+      setReadError(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Lost connection. Check your connection and try again.");
+    } finally {
+      setReading(false);
+    }
+  }
 
   const load = useCallback(async (select?: string) => {
     const [c, v] = await Promise.all([
@@ -218,13 +237,22 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
           <label>Delivery cost per order (£)
             <input type="number" min={0} step="any" inputMode="decimal" value={costs.delivery_cost} onChange={(e) => setCosts({ ...costs, delivery_cost: e.target.value })} />
           </label>
+          <div className="all act">
+            <button onClick={readLink} disabled={reading || busy || !client.supplier_url}>
+              {reading ? "Reading the supplier page…" : "Read supplier link"}
+            </button>
+            <span className="sm" style={{ alignSelf: "center" }}>
+              {client.supplier_url ? "Fills in the box below from the supplier page. Takes up to a minute." : "Add a supplier link on the dashboard to use this."}
+            </span>
+          </div>
+          {readError && <p role="alert" className="err all">{readError}</p>}
           <label className="all">What the supplier confirms
             <textarea rows={5} value={costs.supplier_facts} onChange={(e) => setCosts({ ...costs, supplier_facts: e.target.value })}
               placeholder="Paste facts from the supplier: materials, sizes, colours, what's in the box, delivery times, returns. The AI only states product facts from here." />
           </label>
         </div>
         <div className="act">
-          <button className="yellow" onClick={generate} disabled={busy || !client.product}>
+          <button className="yellow" onClick={generate} disabled={busy || reading || !client.product}>
             {busy ? `Writing… ${elapsed}s` : versions.length ? "Write a new version" : "Write the content"}
           </button>
           <span className="sm" style={{ alignSelf: "center" }}>{busy ? "This usually takes 1–2 minutes. Keep this page open." : "Each version usually costs a few pence."}</span>

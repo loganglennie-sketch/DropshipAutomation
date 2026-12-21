@@ -16,7 +16,7 @@ const PRICES: Record<string, { input: number; output: number; cacheWrite: number
 
 type Usage = { input: number; output: number; cost: number | null };
 
-function costOf(msg: Anthropic.Beta.BetaMessage): Usage {
+export function costOf(msg: Anthropic.Beta.BetaMessage): Usage {
   const u = msg.usage;
   const parts =
     u.iterations && u.iterations.length

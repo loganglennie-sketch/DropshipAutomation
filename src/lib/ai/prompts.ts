@@ -28,6 +28,7 @@ Honesty rules. These matter more than sounding persuasive:
 - Only state facts about the product that appear in the brief or in "What the supplier confirms". If something is not there, leave it out or write around it.
 - Never invent reviews, testimonials, star ratings, customer counts, sales numbers, awards, certifications, test results, medical or health claims, or "as seen on" claims.
 - Never promise a delivery time, a guarantee, a warranty or a returns window unless the supplier facts confirm it. Where a page needs one, write a clear placeholder in square brackets, e.g. [X–Y working days], and add a flag.
+- Anything in the supplier facts marked "(seller's claim)" is unproven. Don't repeat it as fact; if it matters, flag it.
 - The shop is run by a small business, not the manufacturer. Don't claim to have designed, made or tested the product.
 - Anything you write that a person must check before it goes live goes in "flags": quote the exact words, say where they are, and say who should confirm them.
 
@@ -94,4 +95,29 @@ Write ad copy for Facebook and Instagram:
 - 2 short video scripts of 15–30 seconds, written as numbered shots with what's on screen and any voice-over or caption.
 
 Ad rules: no fake urgency (like "only 3 left" or countdowns), no before-and-after or health claims, and nothing that implies personal attributes of the viewer ("Are you overweight?"). Flag anything that needs the supplier to confirm it.`;
+}
+
+// ---------------------------------------------------------------------------
+// Reading the supplier link (the "Read supplier link" button).
+// ---------------------------------------------------------------------------
+export function supplierReadPrompt(url: string, product: string | null) {
+  return `Open this supplier listing with the web_fetch tool: ${url}
+The product is meant to be: ${product || "(not given)"}
+
+Write down the facts from the listing that a shop would need, as short plain-text lines under these headings (leave out a heading if the listing doesn't say):
+Product name on the listing
+Materials
+Sizes and measurements
+Colours and options
+Weight
+What's in the box
+Shipping times shown
+Returns or guarantee shown
+Other details
+
+Rules:
+- Copy facts as the listing states them. Don't add, guess or improve anything.
+- Put "(seller's claim)" after anything that would need proof before a shop could repeat it: certifications (CE, FDA, etc.), "waterproof", medical or health benefits, "grade" claims, safety claims, awards or sales numbers.
+- Ignore reviews, ratings, sold counts and other customers' comments.
+- If the page didn't load, is a login, captcha or error page, or is clearly a different product, reply with only the words: COULD NOT READ, followed by one short sentence saying why.`;
 }

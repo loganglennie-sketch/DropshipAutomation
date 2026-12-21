@@ -67,6 +67,8 @@ After that, the client is hidden, not deleted. Ask Claude to bring them back fro
 On the dashboard, open a client and press **Store content (AI)**. Type the supplier cost, delivery cost and
 what the supplier confirms, then press **Write the content**. It takes a minute or two and costs a few pence.
 
+- **Read supplier link** reads the client's supplier page (e.g. AliExpress) and fills in the supplier box for you to check.
+  AliExpress sometimes blocks automatic reading; if so, copy the Specifications and Description text from the listing and paste it in.
 - Every press makes a new version. Edit any field (it saves as you type), compare two versions, and approve one.
 - **Check these before using** lists claims the AI wants a person to confirm. Press **Checked** once you have.
 - **Undo my edits** puts a version back to exactly what the AI wrote.

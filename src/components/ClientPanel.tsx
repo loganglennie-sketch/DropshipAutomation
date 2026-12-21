@@ -16,6 +16,7 @@ type Props = {
   onResult: (id: string, key: "sales" | "ad_spend", value: number | null) => void;
   onRemove: (c: Client) => void;
   onCopy: (text: string) => void;
+  onOpenContent: (id: string) => void;
   children?: React.ReactNode;
 };
 
@@ -83,7 +84,7 @@ export default function ClientPanel(p: Props) {
           </div>
           <div className="in">
             <div className="act">
-              <Link className="btn-link yellow" href={`/clients/${c.id}/content`} onClick={() => dlg.current?.close()}>Store content (AI) →</Link>
+              <Link className="btn-link yellow" href={`/clients/${c.id}/content`} onClick={(e) => { e.preventDefault(); dlg.current?.close(); p.onOpenContent(c.id); }}>Store content (AI) →</Link>
             </div>
             <fieldset>
               <legend>After launch</legend>

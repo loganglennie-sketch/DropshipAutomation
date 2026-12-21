@@ -180,6 +180,12 @@ export default function Dashboard() {
   };
 
   const router = useRouter();
+  // Save everything first, so the content page sees the latest product and supplier link.
+  const openContent = async (id: string) => {
+    flush();
+    await chain.current;
+    router.push(`/clients/${id}/content`);
+  };
   const signOut = async () => {
     flush();
     await chain.current;
@@ -254,6 +260,7 @@ export default function Dashboard() {
         onResult={setResult}
         onRemove={remove}
         onCopy={copyBrief}
+        onOpenContent={openContent}
       >
         {openClient && <Toast state={toast} onDone={hideToast} />}
       </ClientPanel>
