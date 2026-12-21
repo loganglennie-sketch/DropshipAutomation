@@ -116,5 +116,7 @@ create policy "Owner only" on public.monthly_results
     and exists (select 1 from public.clients c where c.id = client_id and c.owner_id = (select auth.uid()))
   );
 
--- Signed-out visitors get nothing at all.
+-- Signed-out visitors get nothing at all. The signed-in owner can use the tables,
+-- and the rules above limit them to their own rows.
 revoke all on public.clients, public.checklist_items, public.monthly_results from anon;
+grant select, insert, update, delete on public.clients, public.checklist_items, public.monthly_results to authenticated;
