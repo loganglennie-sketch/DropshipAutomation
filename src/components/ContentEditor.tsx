@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { gbp } from "@/lib/clients";
-import type { ContentInputs, StoreContent } from "@/lib/ai/schema";
+import type { ContentInputs, StoreContent, SupplierProduct } from "@/lib/ai/schema";
 import Toast, { type ToastState } from "./Toast";
 
 let sbCache: SupabaseClient | null = null;
@@ -30,6 +30,8 @@ type Path = (string | number)[];
 const PAGE_NAMES = { shipping: "Shipping", returns: "Returns", privacy: "Privacy", terms: "Terms" } as const;
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+const isAli = (url: string | null) => !!url && /(^|[/.])aliexpress\.[a-z]+/i.test(url);
+type AliStatus = { configured: boolean; connected: boolean; account?: string | null; tableMissing?: boolean };
 const usd = (n: number | null) => (n == null ? "cost not reported" : "$" + Number(n).toFixed(2));
 
 // Sets a value deep inside the content, returning a new copy.
@@ -84,6 +86,37 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
   const [reading, setReading] = useState(false);
   const [readError, setReadError] = useState("");
 
+  // ---- AliExpress API ------------------------------------------------------
+  const [ali, setAli] = useState<AliStatus | null>(null);
+  const [aliProduct, setAliProduct] = useState<SupplierProduct | null>(null);
+  const autoFetched = useRef(false);
+
+  async function fetchAli(auto = false) {
+    if (!auto && costs.supplier_facts.trim() && !confirm("Replace what’s in the supplier box with the AliExpress product details?")) return;
+    setReading(true);
+    setReadError("");
+    try {
+      const res = await fetch(`/api/clients/${clientId}/aliexpress`, { method: "POST" });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 409) setAli((a) => (a ? { ...a, connected: false } : a));
+      if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
+      const p = body.product as SupplierProduct;
+      const min = body.costs?.min as number | null;
+      const gbpCost = p.currency === "GBP" && min != null;
+      setAliProduct(p);
+      setCosts((f) => ({
+        ...f,
+        supplier_facts: body.facts,
+        supplier_cost: !f.supplier_cost && gbpCost ? String(min) : f.supplier_cost,
+      }));
+      setToast({ text: `AliExpress product read: ${p.images.length} photos, ${p.variants.length} variants${gbpCost ? `, cheapest £${min!.toFixed(2)}` : ""}. Check the box.` });
+    } catch (e) {
+      setReadError(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Lost connection. Check your connection and try again.");
+    } finally {
+      setReading(false);
+    }
+  }
+
   async function readLink() {
     if (costs.supplier_facts.trim() && !confirm("Replace what’s in the supplier box with what’s on the supplier page?")) return;
     setReading(true);
@@ -113,6 +146,8 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
     setVersions(list);
     setSelId(select ?? list.find((x) => x.approved)?.id ?? list[0]?.id ?? null);
     const latest = list[0]?.inputs;
+    // Reuse the AliExpress product from the last version only if the supplier link hasn't changed since.
+    if (latest?.supplier_product && latest.supplier_url === c.data.supplier_url) setAliProduct((p) => p ?? latest.supplier_product ?? null);
     if (latest)
       setCosts((f) => ({
         supplier_cost: f.supplier_cost || (latest.supplier_cost?.toString() ?? ""),
@@ -123,6 +158,29 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
   }, [clientId]);
 
   useEffect(() => { void Promise.resolve().then(() => load()); }, [load]);
+
+  // AliExpress: show the result of connecting, then check whether it's connected.
+  const aliLink = isAli(client?.supplier_url ?? null);
+  useEffect(() => {
+    if (!aliLink) return;
+    const q = new URLSearchParams(window.location.search);
+    const result = q.get("aliexpress");
+    if (result) {
+      const text = result === "connected" ? "AliExpress connected." : result === "not-set-up"
+        ? "AliExpress isn’t set up yet: the app key, secret and encryption key need adding in Vercel."
+        : q.get("message") || "Connecting AliExpress didn’t work. Try again.";
+      void Promise.resolve().then(() => setToast({ text }));
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    fetch("/api/aliexpress/status").then((r) => r.json()).then(setAli).catch(() => setAli(null));
+  }, [aliLink]);
+
+  // Once connected, fill the supplier box automatically the first time (the API is free; only writing costs money).
+  useEffect(() => {
+    if (status !== "ok" || !ali?.connected || autoFetched.current || costs.supplier_facts.trim() || aliProduct) return;
+    autoFetched.current = true;
+    void fetchAli(true);
+  });
 
   // ---- Generating ---------------------------------------------------------
   useEffect(() => {
@@ -140,7 +198,7 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
       const res = await fetch(`/api/clients/${clientId}/generate`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(costs),
+        body: JSON.stringify({ ...costs, supplier_product: aliProduct }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
@@ -237,6 +295,25 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
           <label>Delivery cost per order (£)
             <input type="number" min={0} step="any" inputMode="decimal" value={costs.delivery_cost} onChange={(e) => setCosts({ ...costs, delivery_cost: e.target.value })} />
           </label>
+          {aliLink ? (
+            <div className="all act">
+              {ali?.connected ? (
+                <button onClick={() => fetchAli()} disabled={reading || busy}>
+                  {reading ? "Reading AliExpress…" : aliProduct ? "Read AliExpress again" : "Read from AliExpress"}
+                </button>
+              ) : ali?.configured && !ali.tableMissing ? (
+                <a className="btn-link" href={`/api/aliexpress/connect?back=${encodeURIComponent(`/clients/${clientId}/content`)}`}>Connect AliExpress (one time)</a>
+              ) : null}
+              <span className="sm" style={{ alignSelf: "center" }}>
+                {!ali ? "Checking AliExpress…"
+                  : ali.tableMissing ? "Run supabase/migrations/0003_aliexpress_connection.sql in Supabase to use AliExpress."
+                  : !ali.configured ? "AliExpress isn’t set up yet: see “AliExpress” in the README."
+                  : !ali.connected ? "Sign in to AliExpress once, and products are read automatically after that."
+                  : aliProduct ? `${aliProduct.images.length} photos and ${aliProduct.variants.length} variants found. They’re saved with the next version, ready for Shopify.`
+                  : "Fills in the box below and the cost from the AliExpress product."}
+              </span>
+            </div>
+          ) : (
           <div className="all act">
             <button onClick={readLink} disabled={reading || busy || !client.supplier_url}>
               {reading ? "Reading the supplier page…" : "Read supplier link"}
@@ -245,6 +322,7 @@ export default function ContentEditor({ clientId }: { clientId: string }) {
               {client.supplier_url ? "Fills in the box below from the supplier page. Takes up to a minute." : "Add a supplier link on the dashboard to use this."}
             </span>
           </div>
+          )}
           {readError && <p role="alert" className="err all">{readError}</p>}
           <label className="all">What the supplier confirms
             <textarea rows={5} value={costs.supplier_facts} onChange={(e) => setCosts({ ...costs, supplier_facts: e.target.value })}

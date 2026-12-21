@@ -1,13 +1,21 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { GenerationError, generateContent } from "@/lib/ai/generate";
-import type { ContentInputs } from "@/lib/ai/schema";
+import type { ContentInputs, SupplierProduct } from "@/lib/ai/schema";
 
 // Writing everything takes about a minute. Allow up to five.
 export const maxDuration = 300;
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 const money = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number(v));
+
+// The AliExpress product (photos, variants) is kept with the version for the Shopify push. Not sent to the AI.
+function supplierProduct(p: unknown): SupplierProduct | null {
+  if (!p || typeof p !== "object") return null;
+  const x = p as SupplierProduct;
+  if (x.source !== "aliexpress" || !Array.isArray(x.images) || !Array.isArray(x.variants)) return null;
+  return JSON.stringify(x).length < 300_000 ? x : null;
+}
 
 // Generates a new content version for one client and saves it.
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -42,6 +50,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     supplier_cost,
     delivery_cost,
     supplier_facts: typeof body.supplier_facts === "string" ? body.supplier_facts.slice(0, 20000) : null,
+    supplier_product: supplierProduct(body.supplier_product),
   };
 
   let result;

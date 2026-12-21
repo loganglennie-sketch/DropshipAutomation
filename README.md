@@ -67,12 +67,31 @@ After that, the client is hidden, not deleted. Ask Claude to bring them back fro
 On the dashboard, open a client and press **Store content (AI)**. Type the supplier cost, delivery cost and
 what the supplier confirms, then press **Write the content**. It takes a minute or two and costs a few pence.
 
-- **Read supplier link** reads the client's supplier page (e.g. AliExpress) and fills in the supplier box for you to check.
-  AliExpress sometimes blocks automatic reading; if so, copy the Specifications and Description text from the listing and paste it in.
+- **AliExpress links** are read through the AliExpress API (see below). The first time you open a client's content page,
+  the supplier box, the supplier cost (cheapest variant in stock) and the product's photos and variants fill in by themselves.
+  The photos and variants are saved with the next version, ready for the Shopify push.
+- **Other supplier links**: **Read supplier link** reads the page with AI and fills in the supplier box for you to check.
 - Every press makes a new version. Edit any field (it saves as you type), compare two versions, and approve one.
 - **Check these before using** lists claims the AI wants a person to confirm. Press **Checked** once you have.
 - **Undo my edits** puts a version back to exactly what the AI wrote.
 - To change the tone or rules, edit `src/lib/ai/prompts.ts` and push. The model and how hard it thinks are set there too.
+
+## AliExpress
+
+The app reads AliExpress products through AliExpress's own dropshipping API. Setting it up, once:
+
+1. AliExpress Open Platform (openservice.aliexpress.com): register as a developer and create an app in the
+   **Dropshipping** category. Set its callback URL to `https://<your Vercel address>/api/aliexpress/callback`.
+   Wait for AliExpress to approve it.
+2. Copy the app's **App Key** and **App Secret** into Vercel as `ALIEXPRESS_APP_KEY` and `ALIEXPRESS_APP_SECRET`.
+3. Add `TOKEN_ENCRYPTION_KEY` in Vercel: a long random password (40+ characters) from your password manager.
+   It scrambles the AliExpress sign-in (and later the Shopify tokens) in the database. Don't change it later,
+   or you'll need to connect again.
+4. Run `supabase/migrations/0003_aliexpress_connection.sql` in Supabase's SQL Editor.
+5. Redeploy, open any client with an AliExpress link, press **Connect AliExpress (one time)** and sign in with your
+   AliExpress account. The app renews the sign-in by itself; if it ever runs out, the button comes back.
+
+Reading products through the API is free. Ratings and review counts are left out on purpose, so the AI can't use them.
 
 ## Login
 

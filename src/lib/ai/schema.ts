@@ -64,4 +64,24 @@ export type ContentInputs = {
   supplier_cost: number | null;
   delivery_cost: number | null;
   supplier_facts: string | null;
+  supplier_product?: SupplierProduct | null;
+};
+
+// The supplier's product as read from the AliExpress API: kept with each version for the Shopify push.
+export type SupplierProduct = {
+  source: "aliexpress";
+  product_id: string;
+  title: string;
+  currency: string;
+  images: string[];
+  options: { name: string; values: string[] }[];
+  variants: {
+    sku_id: string;
+    options: { name: string; value: string }[];
+    image: string | null;
+    price: number | null;
+    stock: number | null;
+  }[];
+  weight_kg: number | null;
+  fetched_at: string;
 };
