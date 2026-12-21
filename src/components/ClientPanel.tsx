@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ADS_BY_OPTIONS, MON, built, groups, left, weekKey, weekly, type Deal, type Item } from "@/lib/checklists";
 import { FIELDS, buildBrief, gbp, href, type Client, type FieldKey } from "@/lib/clients";
@@ -150,6 +151,7 @@ export default function ClientPanel(p: Props) {
             </div>
 
             <div className="act">
+              <Link className="btn-link" href={`/clients/${c.id}/content`} onClick={() => dlg.current?.close()}>Store content (AI)</Link>
               <button onClick={() => p.onCopy(buildBrief(c))}>Copy build brief</button>
               {href(c.store_url) && <a className="btn-link" href={href(c.store_url)!} target="_blank" rel="noreferrer">Open store</a>}
               {href(c.supplier_url) && <a className="btn-link" href={href(c.supplier_url)!} target="_blank" rel="noreferrer">Open supplier</a>}

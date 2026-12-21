@@ -3,7 +3,7 @@
 Logan Ecom's internal app for building and tracking client Shopify stores.
 Only Logan signs in. See `CLAUDE.md` for the full brief.
 
-Built so far: **step 1, login and client dashboard.**
+Built so far: **step 1, login and client dashboard**, and **step 2, AI store content**.
 
 ## What it uses
 
@@ -19,6 +19,8 @@ Built so far: **step 1, login and client dashboard.**
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API → Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → Publishable key |
+
+| `ANTHROPIC_API_KEY` | Anthropic Console → Settings → API Keys. **Secret**: only in `.env.local` and Vercel, never anywhere else |
 
 The publishable key is safe in the browser. The database only shows data to your signed-in account. **Never** use the `secret` or `service_role` key in this app's settings.
 
@@ -59,6 +61,16 @@ Supabase → SQL Editor → New query, paste the file in and press Run. Run each
 
 Removed a client by mistake? Press **Undo** in the message at the bottom of the screen within 8 seconds.
 After that, the client is hidden, not deleted. Ask Claude to bring them back from the database.
+
+## AI store content
+
+On the dashboard, open a client and press **Store content (AI)**. Type the supplier cost, delivery cost and
+what the supplier confirms, then press **Write the content**. It takes a minute or two and costs a few pence.
+
+- Every press makes a new version. Edit any field (it saves as you type), compare two versions, and approve one.
+- **Check these before using** lists claims the AI wants a person to confirm. Press **Checked** once you have.
+- **Undo my edits** puts a version back to exactly what the AI wrote.
+- To change the tone or rules, edit `src/lib/ai/prompts.ts` and push. The model and how hard it thinks are set there too.
 
 ## Login
 

@@ -89,3 +89,30 @@ details.k summary { cursor: pointer; min-height: 44px; display: flex; align-item
 .login label { display: grid; gap: 4px; font-size: 14px; color: var(--mute); }
 .login input { min-height: 44px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); font-size: 16px; }
 .btn-link { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; }
+
+/* Store content page */
+header h1 a, .content a { color: inherit; }
+.content { display: grid; gap: 36px; max-width: 900px; }
+.ed { display: grid; gap: 14px; }
+.ed h2 { font-size: 24px; margin: 0; }
+.ed h3.sub { font-size: 18px; margin-top: 10px; }
+.item { padding-top: 14px; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.row label { font-size: 14px; color: var(--mute); }
+.row textarea, .row input { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); font-size: 16px; }
+.vers { display: flex; flex-wrap: wrap; gap: 8px; }
+.vers button { display: grid; text-align: start; gap: 2px; }
+.vers button.on { background: var(--ink); color: var(--bg); }
+.vers button.on .sm { color: inherit; }
+.cmp { display: flex; align-items: center; gap: 8px; }
+.cmp select { min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+.flags { background: var(--slab); padding: 16px; border-left: 6px solid var(--y); }
+.flag { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-top: 12px; border-top: 1px solid var(--line); }
+.margin { background: var(--slab); padding: 12px; border-radius: 4px; }
+.over { color: #c4271b; font-weight: 600; }
+.err { color: #c4271b; font-weight: 600; }
+.diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.diff h3 { grid-column: 1 / -1; font-size: 16px; }
+.diff p { white-space: pre-wrap; }
+@media (max-width: 640px) { .diff { grid-template-columns: minmax(0, 1fr); } }
+.ed textarea { line-height: 1.45; }
