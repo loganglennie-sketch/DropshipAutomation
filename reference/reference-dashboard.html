@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Client stores</title>
+<meta name="claude:search" content="A working dashboard for someone who builds and runs online stores for clients. Add a client, their product and instructions, tick off the build, and mark each store as handed over or managed for a monthly fee. Managed stores get weekly and monthly maintenance jobs plus sales and ad spend. White, black and concrete grey with one yellow button. Also called a client tracker or agency dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f4f4f0);--mute:light-dark(#5c5c58,#b0b0aa);--slab:light-dark(#ecece8,#2a2a28);--line:light-dark(#d8d8d4,#454541);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:500;line-height:1.1}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:none;border-radius:4px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sm{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:24px}
+h1{font-size:34px}#add{background:var(--y);color:#111;border-color:var(--y);font-weight:600}
+#sum{background:var(--slab)}#sum .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-block:20px}
+#sum b{display:block;font-size:clamp(24px,6vw,44px);font-weight:500;line-height:1.1}
+</style>
+<header><div class="w"><h1>Client stores</h1><button id="add">Add client</button></div></header>
+<section id="sum"><div class="w">
+<div><b id="s1">–</b><span class="sm">a month from managed stores</span></div>
+<div><b id="s2">–</b><span class="sm">in build fees</span></div>
+<div><b id="s3">–</b><span class="sm">managed stores with jobs due</span></div></div></section>
+<style>
+main{padding-block:20px 80px}#q{width:100%;max-width:420px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+main h2{font-size:22px;margin:32px 0 8px}
+.c{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:6px 24px;align-items:center;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0}
+.c:hover{background:var(--slab)}.c strong{font-weight:600;font-size:18px;display:block}
+.bar{display:flex;gap:4px;margin-bottom:6px}.bar i{flex:1;height:10px;background:var(--line);overflow:hidden}.bar i::before{content:"";display:block;height:100%;width:var(--p);background:var(--ink)}
+.fee{text-align:end}
+@media(max-width:640px){.c{grid-template-columns:minmax(0,1fr) auto}.c>:nth-child(2){grid-column:1/-1;grid-row:2}}
+#msg{margin-top:28px;max-width:60ch}
+</style>
+<main class="w"><input id="q" type="search" placeholder="Search client or product" aria-label="Search client or product"><p id="msg">Loading your clients…</p><div id="list"></div></main>
+<style>
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(680px,100vw);max-width:100vw;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.top{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px}.top h2{font-size:22px;overflow-wrap:anywhere}
+.in{padding:20px;display:grid;gap:28px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.f h3,.f .all{grid-column:1/-1}h3{font-size:19px}
+.f label{font-size:14px;color:var(--mute)}.f input,.f select,.f textarea{display:block;width:100%;min-height:44px;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-size:16px}
+textarea{resize:vertical}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}legend{font-size:19px;font-weight:500;margin-bottom:10px;padding:0}
+fieldset label{border:1px solid var(--line);border-radius:4px;padding:12px;cursor:pointer;font-size:15px;line-height:1.25}fieldset label:has(:checked){background:var(--ink);color:var(--bg)}fieldset input{position:absolute;opacity:0}fieldset label:focus-within{outline:3px solid var(--mute)}
+.k{margin-top:18px}.k h3{margin-bottom:4px;display:flex;justify-content:space-between;gap:12px}
+.k label{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.k input{width:22px;height:22px;flex:none;accent-color:var(--ink);margin:1px 0}.k label:has(:checked) span{color:var(--mute);text-decoration:line-through}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;display:flex;gap:12px;align-items:center;width:max-content;max-width:92vw;z-index:9;border:0;margin:0;inset-block-start:auto;right:auto}#toast[hidden]{display:none}#toast button{border-color:currentColor}
+</style>
+<dialog id="dlg" aria-labelledby="dn"><div class="top"><h2 id="dn"></h2><button id="close">Close</button></div>
+<div class="in">
+<fieldset id="deal"><legend>After launch</legend>
+<label><input type="radio" name="deal" id="d-u" value="undecided">Not decided</label>
+<label><input type="radio" name="deal" id="d-h" value="handover">Hand it over</label>
+<label><input type="radio" name="deal" id="d-m" value="managed">I maintain it monthly</label></fieldset>
+<div class="f" id="res"><h3 id="rh"></h3>
+<label>Sales this month (£)<input id="sales" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>Ad spend this month (£)<input id="spend" type="number" min="0" step="any" inputmode="decimal"></label><p class="all sm" id="roas"></p></div>
+<div id="checks"></div>
+<div class="f" id="form"></div>
+<div class="act"><button id="copy">Copy build brief</button><button id="del">Remove client</button></div>
+<p class="sm">Don't keep passwords or card details here. Get your own staff or collaborator access to each store.</p>
+</div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const gbp=n=>'£'+(+n||0).toLocaleString('en-GB',{maximumFractionDigits:2});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const month=()=>ymd(new Date).slice(0,7),week=()=>{const d=new Date;d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const FIELDS=[['name','Client name'],['store','Store name'],['url','Store link'],['country','Selling to'],['product','Product','all'],['supplier','Supplier link','all'],['notes','Instructions for the build','all','area'],['buildFee','Build fee (£)','','number'],['monthlyFee','Monthly fee (£)','','number'],['adBudget','Daily ad budget (£)','','number'],['adsBy','Ads after launch','','select'],['payDay','Monthly payment day (1–28)','','number']];
+const BUILD=[
+['Brief',[['b1','Product, country and budget agreed'],['b2','Scope, revisions and price in writing'],['b3','Build fee paid']]],
+['Store',[['s1','Supplier checked: price, delivery time, returns'],['s2','Store designed'],['s3','Product page, price and photos added'],['s4','Delivery, returns and privacy pages added'],['s5','Supplier app connected'],['s6','Client approved the store']]],
+['Ads',[['a1','Client set up their own Page and ad account'],['a2','I have partner access to the ad account'],['a3','Purchase tracking tested'],['a4','Ad images, videos and copy made'],['a5','Client approved the ads and budget']]]];
+const END={undecided:['Launch',[['u1','Agree whether to hand over or manage']]],
+handover:['Hand over',[['h1','Store transferred and client chose a plan'],['h2','Client set up payments, ID checks and domain'],['h3','Test order placed and refunded'],['h4','Walkthrough given: orders, refunds, ads'],['h5','My access removed, or agreed in writing']]],
+managed:['Go live',[['m1','Client owns the store and I have access'],['m2','Client’s cards pay for Shopify, apps and ads'],['m3','Client set up payments, ID checks and domain'],['m4','Test order placed and refunded'],['m5','Monthly agreement signed: jobs covered, limits, notice period'],['m9','Client shown how to fulfil orders and refund'],['m6','Client agreed in writing that they handle orders, customers and refunds'],['m7','Ad spend limit agreed in writing'],['m8','First monthly payment set up']]]};
+const WEEK=[['c1','Store and checkout tested on a phone'],['c2','Prices, stock and product page correct'],['c3','Apps and tracking working'],['c4','Client’s change requests done']];
+const MON=[['n1','Monthly fee received'],['n2','Report sent to client'],['n3','One store improvement made'],['n4','App and theme updates checked']];
+const ADS=[['w3','Ads checked: cost, results, tired creative']],runsAds=c=>['In my monthly fee','Extra fee'].includes(c.adsBy),weekly=c=>runsAds(c)?[...WEEK,...ADS]:WEEK;
+const groups=c=>[...BUILD,END[c.deal]||END.undecided];
+const left=(c,l,p='')=>l.filter(x=>!c.checks?.[p+x[0]]);
+const built=c=>c.deal&&c.deal!=='undecided'&&groups(c).every(g=>!left(c,g[1]).length);
+const due=c=>[...left(c,weekly(c),week()+'_'),...left(c,MON,month()+'_')];
+let db,rows=[],open=null,ok=false,timers={},chain=Promise.resolve(),undo;
+function toast(t,fn){const e=$('toast'),b=e.lastElementChild;e.firstElementChild.textContent=t;b.hidden=!fn;undo=fn;(($('dlg').open)?$('dlg'):document.body).append(e);e.hidden=false;clearTimeout(timers._t);timers._t=setTimeout(()=>e.hidden=true,fn?8000:3000)}
+const write=f=>chain=chain.then(f).catch(()=>toast('That didn’t save. Check your connection and try again.'));
+function patch(id,p){const c=rows.find(r=>r.id===id);if(!c)return;Object.assign(c,p);write(()=>db.doc('clients/'+id).update(p));draw()}
+function row(c){const d=built(c),n=d?(c.deal==='managed'?due(c):[]):groups(c).flatMap(g=>left(c,g[1]));
+const next=n.length?(d?'Due: ':'Next: ')+n[0][1]:d&&c.deal==='handover'?'Handed over':'All jobs done';
+const r=c.results?.[month()]||{};
+return `<button class="c" data-id="${esc(c.id)}"><span><strong>${esc(c.name||'Unnamed client')}</strong><span class="sm">${esc(c.product||'No product chosen')}</span></span><span>${d?(c.deal==='managed'?`<span>${gbp(r.sales)} sales, ${gbp(r.spend)} ads this month</span><br>`:''):`<span class="bar">${groups(c).map(g=>`<i style="--p:${100-left(c,g[1]).length/g[1].length*100}%"></i>`).join('')}</span>`}<span class="sm">${esc(next)}</span></span><span class="fee">${c.deal==='managed'?gbp(c.monthlyFee)+'<br><span class="sm">a month</span>':c.deal==='handover'?gbp(c.buildFee)+'<br><span class="sm">one-off</span>':'<span class="sm">Not decided</span>'}</span></button>`}
+function draw(){
+const m=rows.filter(c=>c.deal==='managed'),live=m.filter(built),sum=(l,k)=>l.reduce((a,c)=>a+(+c[k]||0),0);
+if(ok){$('s1').textContent=gbp(sum(m,'monthlyFee'));$('s2').textContent=gbp(sum(rows,'buildFee'));$('s3').textContent=live.filter(c=>due(c).length).length+' of '+live.length}
+const q=$('q').value.trim().toLowerCase(),v=rows.filter(c=>!q||[c.name,c.product,c.store].join(' ').toLowerCase().includes(q));
+const S=[['Being built',v.filter(c=>!built(c))],['Managed monthly',v.filter(c=>built(c)&&c.deal==='managed')],['Handed over',v.filter(c=>built(c)&&c.deal==='handover')]];
+const f=document.activeElement?.dataset?.id;
+$('list').innerHTML=S.filter(s=>s[1].length).map(s=>`<h2>${s[0]} (${s[1].length})</h2>${s[1].map(row).join('')}`).join('');
+if(f)[...document.querySelectorAll('.c')].find(e=>e.dataset.id===f)?.focus();
+if(ok)$('msg').textContent=!rows.length?'No clients yet. Press Add client to start the first store.':!v.length?'No client matches that search.':'';
+if(open)fill()}
+function box(c,title,l,p=''){return `<div class="k"><h3>${title}<span class="sm">${l.length-left(c,l,p).length} of ${l.length}</span></h3>${l.map(x=>`<label><input type="checkbox" id="k-${p+x[0]}" data-k="${p+x[0]}" ${c.checks?.[p+x[0]]?'checked':''}><span>${x[1]}</span></label>`).join('')}</div>`}
+function fill(){const c=rows.find(r=>r.id===open);if(!c){$('dlg').close();return}
+$('dn').textContent=c.name||'Unnamed client';
+const put=(e,v)=>{if(e!==document.activeElement&&!timers[open+e.id])e.value=v??''};
+for(const f of FIELDS)put($(f[0]),c[f[0]]);
+for(const r of document.getElementsByName('deal'))r.checked=r.value===(c.deal||'undecided');
+$('res').hidden=c.deal!=='managed';$('res').style.display=c.deal==='managed'?'':'none';
+const r=c.results?.[month()]||{};put($('sales'),r.sales);put($('spend'),r.spend);$('rh').textContent=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+$('roas').textContent=+r.spend?`${gbp(r.sales/r.spend)} in sales for every £1 of ads, before product costs and fees.`:'Type these in from Shopify and Ads Manager for now.';
+const a=document.activeElement?.id,g=groups(c).map(x=>box(c,x[0],x[1])).join('');
+$('checks').innerHTML=built(c)&&c.deal==='managed'?box(c,'This week',weekly(c),week()+'_')+box(c,'This month',MON,month()+'_')+`<details class="k"><summary>Build checklist (done)</summary>${g}</details>`:g;
+if(a?.startsWith('k-'))$(a)?.focus()}
+function show(id){open=id;if(!$('dlg').open)$('dlg').showModal();fill();$('dlg').scrollTop=0}
+$('form').innerHTML='<h3>Client and product</h3>'+FIELDS.map(([k,l,w,t])=>`<label class="${w||''}">${l}${t==='area'?`<textarea id="${k}" rows="5"></textarea>`:t==='select'?`<select id="${k}"><option value="">Not decided</option>${['In my monthly fee','Extra fee','Client runs them'].map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="${k}" ${t?'type="number" min="0" step="any" inputmode="decimal"':'type="text"'}>`}</label>`).join('');
+function commit(id,k,v){if(k==='sales'||k==='spend'){const c=rows.find(r=>r.id===id),m=month();patch(id,{results:{...c.results,[m]:{...c.results?.[m],[k]:v}}})}else patch(id,{[k]:v})}
+const pend={};
+function flush(){for(const t in pend){clearTimeout(timers[t]);delete timers[t];const p=pend[t];delete pend[t];commit(...p)}}
+$('dlg').addEventListener('input',e=>{const t=e.target,id=open;if(t.type==='radio'||t.type==='checkbox'||!t.id)return;
+const key=id+t.id,v=t.type==='number'?(t.value===''?null:+t.value):t.value;pend[key]=[id,t.id,v];clearTimeout(timers[key]);timers[key]=setTimeout(()=>{delete timers[key];delete pend[key];commit(id,t.id,v)},600)});
+$('dlg').addEventListener('change',e=>{const t=e.target;if(t.name==='deal'){const c=rows.find(r=>r.id===open);patch(open,{deal:t.value,...(t.value==='managed'&&c.monthlyFee==null?{monthlyFee:150}:{})})}else if(t.dataset.k){const c=rows.find(r=>r.id===open);patch(open,{checks:{...c.checks,[t.dataset.k]:t.checked}})}});
+$('dlg').addEventListener('close',()=>{flush();document.body.append($('toast'));open=null;draw()});
+$('close').onclick=()=>$('dlg').close();$('q').oninput=draw;
+$('list').onclick=e=>{const b=e.target.closest('.c');if(b)show(b.dataset.id)};
+$('add').onclick=()=>{if(!ok)return toast('Still connecting. Try again in a moment.');const id='c'+Date.now().toString(36),c={name:'New client',deal:'undecided',checks:{},created:Date.now()};rows.push({id,...c});write(()=>db.doc('clients/'+id).set(c));draw();show(id);$('name').focus();$('name').select()};
+$('del').onclick=()=>{flush();const id=open,c=rows.find(r=>r.id===id),{id:_,...d}=c;rows=rows.filter(r=>r.id!==id);write(()=>db.doc('clients/'+id).delete());$('dlg').close();toast((c.name||'Client')+' removed.',()=>{rows.push(c);write(()=>db.doc('clients/'+id).set(d));draw()})};
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo?.()};
+$('copy').onclick=async()=>{flush();const c=rows.find(r=>r.id===open);
+const t=['Build a Shopify dropshipping store for this client.','',...FIELDS.filter(f=>!['buildFee','monthlyFee','payDay'].includes(f[0])).map(f=>f[1]+': '+(c[f[0]]??'')),'After launch: '+({handover:'hand over to the client',managed:'I maintain the store for a monthly fee; the client fulfils orders and handles customers'}[c.deal]||'not decided'),'','Make: store design, product page, pricing, policy pages, ad images, ad copy and a draft campaign. Show me the store before anything goes live.'].join('\n');
+try{await navigator.clipboard.writeText(t);toast('Build brief copied.')}catch{toast('Copying was blocked here. Open the full page and try again.')}};
+(async()=>{const fail=()=>{if(!ok)$('msg').textContent='Your clients couldn’t be loaded. Make sure you’re signed in, then reopen this page.'},tm=setTimeout(fail,10000);
+try{db=await claude.use('db');if(!db)return fail();
+db.collection('clients').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(tm);ok=true;
+rows=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));
+for(const t in pend){const[i,k,v]=pend[t],c=rows.find(r=>r.id===i);if(c&&k!=='sales'&&k!=='spend')c[k]=v}draw()},fail)}catch{fail()}})();
+}
+</script></body></html>
